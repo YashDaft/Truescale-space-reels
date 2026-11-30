@@ -1,0 +1,64 @@
+{
+  "factSheet": {
+    "facts": {
+      "eros_diameter": {
+        "value": 16.84,
+        "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=Eros",
+        "level": "measured data"
+      },
+      "earth_diameter": {
+        "value": 12742.0,
+        "source": "https://ssd.jpl.nasa.gov/",
+        "level": "measured data"
+      },
+      "phobos_diameter": {
+        "value": 22.5,
+        "source": "https://ssd.jpl.nasa.gov/",
+        "level": "measured data"
+      },
+      "vq_dist_ld": {
+        "value": 0.42,
+        "source": "https://ssd-api.jpl.nasa.gov/cad.api",
+        "level": "measured data"
+      }
+    },
+    "display": {
+      "eros_name": "433 Eros",
+      "vq_name": "2010 VQ",
+      "vq_dist_ld": "0.42",
+      "eros_diameter": "16.8 km"
+    }
+  },
+  "storyboard": {
+    "title": "t",
+    "style": "cinematic",
+    "music": "cine_drone.wav",
+    "music_volume": 0.3,
+    "scenes": [
+      {
+        "scene": "starfield",
+        "seconds": 4,
+        "params": {
+          "tint": "violet"
+        },
+        "beats": [
+          {
+            "at": 0.3,
+            "until": 4,
+            "text": "How big is {eros_name}?"
+          }
+        ]
+      },
+      {
+        "scene": "big_number",
+        "seconds": 6,
+        "params": {
+          "number_fact": "eros_diameter",
+          "label": "across, on average",
+          "tint": "warm"
+        },
+        "beats": []
+      }
+    ]
+  }
+}

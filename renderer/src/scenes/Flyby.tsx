@@ -37,8 +37,9 @@ export const Flyby: React.FC<SceneProps> = ({params}) => {
 	const pathLength = 1400;
 
 	const drawIn = interpolate(frame, [0, 30], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
-	// The object moves along the path, passing the nearest point two thirds of the way through
-	const travel = interpolate(frame, [30, durationInFrames - 20], [-pathLength / 2, pathLength / 3], {
+	// The object moves along the path, passing the nearest point about two thirds of the way
+	// through, and stops before it leaves the screen
+	const travel = interpolate(frame, [30, durationInFrames - 20], [-pathLength / 2, pathLength / 5], {
 		extrapolateLeft: 'clamp',
 		extrapolateRight: 'clamp',
 		easing: Easing.inOut(Easing.sin),

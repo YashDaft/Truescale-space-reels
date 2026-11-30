@@ -23,3 +23,6 @@ Thumbs.db
 
 # API answers cached by the MCP servers
 .cache/
+
+# Finished reels
+output/

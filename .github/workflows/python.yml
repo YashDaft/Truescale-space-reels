@@ -3,20 +3,24 @@ name: Python
 on:
   push:
     paths:
+      - "agents/**"
       - "factsheet/**"
       - "mcp_servers/**"
       - "tests/**"
       - "renderer/examples/**"
+      - "renderer/scene_catalog.json"
       - "pyproject.toml"
       - "uv.lock"
       - ".python-version"
       - ".github/workflows/python.yml"
   pull_request:
     paths:
+      - "agents/**"
       - "factsheet/**"
       - "mcp_servers/**"
       - "tests/**"
       - "renderer/examples/**"
+      - "renderer/scene_catalog.json"
       - "pyproject.toml"
       - "uv.lock"
       - ".python-version"

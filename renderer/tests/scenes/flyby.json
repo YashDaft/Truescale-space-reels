@@ -1,0 +1,61 @@
+{
+  "factSheet": {
+    "facts": {
+      "eros_diameter": {
+        "value": 16.84,
+        "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=Eros",
+        "level": "measured data"
+      },
+      "earth_diameter": {
+        "value": 12742.0,
+        "source": "https://ssd.jpl.nasa.gov/",
+        "level": "measured data"
+      },
+      "phobos_diameter": {
+        "value": 22.5,
+        "source": "https://ssd.jpl.nasa.gov/",
+        "level": "measured data"
+      },
+      "vq_dist_ld": {
+        "value": 0.42,
+        "source": "https://ssd-api.jpl.nasa.gov/cad.api",
+        "level": "measured data"
+      }
+    },
+    "display": {
+      "eros_name": "433 Eros",
+      "vq_name": "2010 VQ",
+      "vq_dist_ld": "0.42",
+      "eros_diameter": "16.8 km"
+    }
+  },
+  "storyboard": {
+    "title": "t",
+    "style": "line",
+    "music": "line_drone.wav",
+    "music_volume": 0.3,
+    "scenes": [
+      {
+        "scene": "flyby",
+        "seconds": 11,
+        "params": {
+          "distance_ld_fact": "vq_dist_ld",
+          "object_label": "{vq_name}",
+          "footnote": "Earth and asteroid not to scale. Source: NASA/JPL"
+        },
+        "beats": [
+          {
+            "at": 0.5,
+            "until": 5,
+            "text": "{vq_name} passes Earth"
+          },
+          {
+            "at": 6,
+            "until": 11,
+            "text": "at {vq_dist_ld} times the Moon's distance"
+          }
+        ]
+      }
+    ]
+  }
+}

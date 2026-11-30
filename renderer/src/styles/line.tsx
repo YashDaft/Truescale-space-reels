@@ -24,7 +24,7 @@ export const LineText: React.FC<{beat: Beat}> = ({beat}) => {
 		<div style={{position: 'absolute', left: 80, right: 80, top: 190, opacity: show * leave}}>
 			<div style={{fontFamily: 'Inter', fontWeight: 300, fontSize: 74, lineHeight: 1.12, color: LINE_COLORS.ink}}>
 				{facts.parts(beat.text).map((part, i) => (
-					<span key={i} style={{color: part.isFact ? LINE_COLORS.accent : undefined, whiteSpace: part.isFact ? 'nowrap' : 'normal'}}>
+					<span key={i} style={{color: part.isFact ? LINE_COLORS.accent : undefined, whiteSpace: part.isFact && part.text.length <= 16 ? 'nowrap' : 'normal'}}>
 						{part.text}
 					</span>
 				))}

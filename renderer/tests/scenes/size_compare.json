@@ -1,0 +1,64 @@
+{
+  "factSheet": {
+    "facts": {
+      "eros_diameter": {
+        "value": 16.84,
+        "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=Eros",
+        "level": "measured data"
+      },
+      "earth_diameter": {
+        "value": 12742.0,
+        "source": "https://ssd.jpl.nasa.gov/",
+        "level": "measured data"
+      },
+      "phobos_diameter": {
+        "value": 22.5,
+        "source": "https://ssd.jpl.nasa.gov/",
+        "level": "measured data"
+      },
+      "vq_dist_ld": {
+        "value": 0.42,
+        "source": "https://ssd-api.jpl.nasa.gov/cad.api",
+        "level": "measured data"
+      }
+    },
+    "display": {
+      "eros_name": "433 Eros",
+      "vq_name": "2010 VQ",
+      "vq_dist_ld": "0.42",
+      "eros_diameter": "16.8 km"
+    }
+  },
+  "storyboard": {
+    "title": "t",
+    "style": "flat",
+    "music": "flat_loop.wav",
+    "music_volume": 0.3,
+    "scenes": [
+      {
+        "scene": "size_compare",
+        "seconds": 10,
+        "params": {
+          "small_fact": "eros_diameter",
+          "large_fact": "earth_diameter",
+          "small_label": "{eros_name}",
+          "large_label": "Earth",
+          "small_look": "asteroid",
+          "large_look": "earth"
+        },
+        "beats": [
+          {
+            "at": 0.3,
+            "until": 4,
+            "text": "This is {eros_name}"
+          },
+          {
+            "at": 5,
+            "until": 10,
+            "text": "Next to Earth"
+          }
+        ]
+      }
+    ]
+  }
+}
