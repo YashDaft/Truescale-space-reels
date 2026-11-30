@@ -54,12 +54,12 @@ def result_json(result):
     return json.loads(result.content[0].text)
 
 
-def test_lists_both_tools():
+def test_lists_its_tools():
     async def run():
         async with Client(server.server) as client:
             return await client.list_tools()
 
-    assert sorted(tool.name for tool in asyncio.run(run()).tools) == ["close_approaches", "small_body"]
+    assert sorted(tool.name for tool in asyncio.run(run()).tools) == ["close_approaches", "planet_or_moon", "small_body"]
 
 
 def test_small_body(jpl):
@@ -156,3 +156,22 @@ def test_bad_close_approach_questions_are_refused(jpl, arguments, message):
     assert result.is_error
     assert message in result.content[0].text
     assert asked == []
+
+
+def test_planet_or_moon(jpl, monkeypatch, tmp_path):
+    answers, asked = jpl
+    monkeypatch.setattr(server, "horizons_cache", Cache(tmp_path / "horizons", max_age_seconds=60))
+    response = FakeResponse("sbdb_eros.json")
+    response._data = json.loads((FIXTURES.parent / "horizons" / "moon.json").read_text())
+    answers[api.HORIZONS_URL] = response
+
+    moon = result_json(call("planet_or_moon", {"name": "moon"}))
+
+    assert "COMMAND=%27301%27" in asked[0]
+    assert moon["name"] == "Moon"
+    assert any(fact["key"] == "moon_semi_major_axis_km" for fact in moon["facts"])
+
+
+def test_unknown_body_is_refused(jpl):
+    result = call("planet_or_moon", {"name": "vulcan"})
+    assert result.is_error

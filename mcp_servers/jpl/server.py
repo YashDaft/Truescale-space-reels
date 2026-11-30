@@ -1,19 +1,19 @@
-"""The JPL MCP server: asteroid and comet facts from NASA/JPL.
+"""The JPL MCP server: facts about asteroids, comets, planets, moons and the Sun from NASA/JPL.
 
 Run it with:  uv run python -m mcp_servers.jpl
 """
 
 from datetime import date
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
 from mcp_servers.cache import Cache
-from mcp_servers.jpl import parse
-from mcp_servers.jpl.api import CAD_URL, SBDB_URL, JplError, fetch
+from mcp_servers.jpl import horizons, parse
+from mcp_servers.jpl.api import CAD_URL, HORIZONS_URL, SBDB_URL, JplError, fetch
 
 DAY = 24 * 60 * 60
 CACHE_FOLDER = Path(__file__).resolve().parents[2] / ".cache" / "jpl"
@@ -21,11 +21,12 @@ CACHE_FOLDER = Path(__file__).resolve().parents[2] / ".cache" / "jpl"
 # Orbits and sizes change rarely. Close approaches change as new asteroids are found.
 sbdb_cache = Cache(CACHE_FOLDER / "sbdb", max_age_seconds=7 * DAY)
 cad_cache = Cache(CACHE_FOLDER / "cad", max_age_seconds=1 * DAY)
+horizons_cache = Cache(CACHE_FOLDER / "horizons", max_age_seconds=30 * DAY)
 
 server = MCPServer(
     "truescale-jpl",
     instructions=(
-        "Facts about asteroids and comets from NASA/JPL. Every fact has a key, a value, "
+        "Facts about asteroids, comets, planets, moons and the Sun from NASA/JPL. Every fact has a key, a value, "
         "a unit, a source link and a level, ready to copy into a fact sheet. "
         "Copy values exactly; never round or retype them."
     ),
@@ -71,5 +72,20 @@ def close_approaches(
     }
     try:
         return parse.close_approaches(fetch(CAD_URL, params, cad_cache))
+    except JplError as error:
+        raise ToolError(str(error)) from None
+
+
+Body = Literal[tuple(horizons.BODIES)]
+
+
+@server.tool()
+def planet_or_moon(name: Annotated[Body, Field(description="The Sun, a planet, Pluto, or one of the larger moons")]) -> dict:
+    """Physical and orbital data for the Sun, a planet or a large moon from JPL Horizons:
+    radius, mass, density, surface gravity, escape speed, day and year length, tilt,
+    temperature and orbital speed (whichever JPL lists for that body)."""
+    params = {"format": "json", "COMMAND": f"'{horizons.BODIES[name]}'", "OBJ_DATA": "'YES'", "MAKE_EPHEM": "'NO'"}
+    try:
+        return horizons.body_facts(fetch(HORIZONS_URL, params, horizons_cache), name)
     except JplError as error:
         raise ToolError(str(error)) from None

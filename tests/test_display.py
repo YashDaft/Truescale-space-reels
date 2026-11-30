@@ -31,6 +31,15 @@ def test_minutes_seconds():
     assert text(42.0, format="minutes_seconds") == "42 seconds"
 
 
+def test_date_from_a_julian_date():
+    assert text(2461386.705101613, format="date") == "12 Dec 2026"  # JPL: "2026-Dec-12 04:55"
+    assert text(2451545.0, format="date") == "1 Jan 2000"
+
+
+def test_year():
+    assert text(2015.0, format="year") == "2015"
+
+
 def test_negative_duration_is_refused():
     with pytest.raises(ValueError, match="negative"):
         text(-5.0, format="minutes_seconds")
@@ -42,6 +51,7 @@ def test_negative_duration_is_refused():
         ({"unit": "km in 2024"}, "contains a number"),
         ({"format": "percent", "scale": "million"}, "only be used with the number format"),
         ({"format": "count", "decimals": 2}, "has no decimals"),
+        ({"format": "date", "decimals": 1}, "has no decimals"),
         ({"format": "fraction"}, "format"),
         ({"decimals": 9}, "decimals"),
     ],

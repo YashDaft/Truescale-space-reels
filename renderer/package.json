@@ -8,7 +8,8 @@
     "studio": "remotion studio",
     "typecheck": "tsc -p .",
     "render": "remotion render src/index.ts Reel",
-    "still": "remotion still src/index.ts Reel"
+    "still": "remotion still src/index.ts Reel",
+    "validate": "tsx scripts/validate.ts"
   },
   "dependencies": {
     "@react-three/fiber": "9.4.0",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@types/react": "19.2.2",
     "@types/three": "0.180.0",
+    "tsx": "^4.23.15",
     "typescript": "5.9.3"
   }
 }

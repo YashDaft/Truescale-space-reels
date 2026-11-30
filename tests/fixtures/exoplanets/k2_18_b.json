@@ -1,0 +1,21 @@
+[
+  {
+    "pl_name": "K2-18 b",
+    "hostname": "K2-18",
+    "sy_dist": 38.0266,
+    "pl_rade": 2.37,
+    "pl_rade_reflink": "Sarkis et al. 2018",
+    "pl_bmasse": 8.92,
+    "pl_bmasse_reflink": "Sarkis et al. 2018",
+    "pl_orbper": 32.939623,
+    "pl_orbper_reflink": "Sarkis et al. 2018",
+    "pl_orbsmax": 0.1429,
+    "pl_eqt": 284.0,
+    "pl_eqt_reflink": "Sarkis et al. 2018",
+    "st_teff": 3457.0,
+    "sy_pnum": 2,
+    "disc_year": 2015,
+    "discoverymethod": "Transit",
+    "disc_facility": "K2"
+  }
+]

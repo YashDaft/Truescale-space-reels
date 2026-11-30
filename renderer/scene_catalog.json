@@ -2,15 +2,21 @@
   "styles": {
     "cinematic": {
       "description": "Dark, realistic 3D space with slow camera moves, film grain and large serif text. For awe and scale. Pictures here are not to scale; numbers live in the text.",
-      "music": ["cine_drone.wav"]
+      "music": [
+        "cine_drone.wav"
+      ]
     },
     "flat": {
       "description": "Bright flat illustration with bouncy motion and rounded bold text. For playful comparisons.",
-      "music": ["flat_loop.wav"]
+      "music": [
+        "flat_loop.wav"
+      ]
     },
     "line": {
       "description": "Thin lines and dots on black, precise and calm, with light left-aligned text. For orbits, paths and measurements drawn to scale.",
-      "music": ["line_drone.wav"]
+      "music": [
+        "line_drone.wav"
+      ]
     }
   },
   "sounds": [
@@ -57,19 +63,34 @@
       "description": "Planets drawn as dots on circular orbits at their real relative distances, moving at their real relative speeds through one Earth year, each counting its laps.",
       "min_seconds": 9,
       "max_seconds": 14,
-      "requires_facts": ["earth_period_days"],
+      "requires_facts": [
+        "earth_period_days"
+      ],
       "params": {
         "planets": {
           "type": "list",
           "required": true,
-          "allowed": ["mercury", "venus", "earth", "mars"],
-          "requires_facts": ["{item}_distance_mkm", "{item}_period_days"],
+          "allowed": [
+            "mercury",
+            "venus",
+            "earth",
+            "mars"
+          ],
+          "requires_facts": [
+            "{item}_distance_mkm",
+            "{item}_period_days"
+          ],
           "description": "Which planets to show"
         },
         "highlight": {
           "type": "choice",
           "required": true,
-          "allowed": ["mercury", "venus", "earth", "mars"],
+          "allowed": [
+            "mercury",
+            "venus",
+            "earth",
+            "mars"
+          ],
           "one_of_param": "planets",
           "description": "The planet drawn in the accent colour, with a click on each lap. Must be one of the planets shown."
         },
@@ -77,6 +98,135 @@
           "type": "text",
           "required": true,
           "description": "Small print at the bottom: what is simplified, and the source"
+        }
+      }
+    },
+    "size_compare": {
+      "style": "flat",
+      "description": "Starts close up on the smaller body, then zooms out until the larger one appears beside it, both at their true size ratio. Works for any two bodies, even when one is thousands of times bigger (a ring then points to the tiny one).",
+      "min_seconds": 8,
+      "max_seconds": 14,
+      "requires_facts": [],
+      "params": {
+        "small_fact": {
+          "type": "fact",
+          "required": true,
+          "description": "The smaller body's size: diameter or radius, in the same unit and kind as large_fact"
+        },
+        "large_fact": {
+          "type": "fact",
+          "required": true,
+          "description": "The larger body's size: diameter or radius, in the same unit and kind as small_fact"
+        },
+        "small_label": {
+          "type": "text",
+          "required": true,
+          "description": "The smaller body's name, shown under it. Names containing digits must be a {placeholder} from the fact sheet's display"
+        },
+        "large_label": {
+          "type": "text",
+          "required": true,
+          "description": "The larger body's name, shown under it"
+        },
+        "small_look": {
+          "type": "choice",
+          "required": true,
+          "allowed": [
+            "rocky",
+            "gas",
+            "ice",
+            "earth",
+            "moon",
+            "star",
+            "asteroid"
+          ],
+          "description": "How the smaller body is drawn"
+        },
+        "large_look": {
+          "type": "choice",
+          "required": true,
+          "allowed": [
+            "rocky",
+            "gas",
+            "ice",
+            "earth",
+            "moon",
+            "star",
+            "asteroid"
+          ],
+          "description": "How the larger body is drawn"
+        }
+      }
+    },
+    "flyby": {
+      "style": "line",
+      "description": "Earth, the Moon's orbit and an object's straight path past Earth. The closest distance is drawn to scale against the Moon's orbit. Earth and the object are dots, not to scale.",
+      "min_seconds": 9,
+      "max_seconds": 14,
+      "requires_facts": [],
+      "params": {
+        "distance_ld_fact": {
+          "type": "fact",
+          "required": true,
+          "description": "The closest distance from Earth, in lunar distances (Earth-Moon distances)"
+        },
+        "object_label": {
+          "type": "text",
+          "required": true,
+          "description": "The object's name, shown next to it. Names containing digits must be a {placeholder} from the fact sheet's display"
+        },
+        "footnote": {
+          "type": "text",
+          "required": true,
+          "description": "Small print at the bottom: what is simplified, and the source"
+        }
+      }
+    },
+    "big_number": {
+      "style": "cinematic",
+      "description": "Stars drift past over a soft glow while one number from the fact sheet appears large in the middle. Good for a single striking number. Not to scale.",
+      "min_seconds": 4,
+      "max_seconds": 9,
+      "requires_facts": [],
+      "params": {
+        "number_fact": {
+          "type": "display_fact",
+          "required": true,
+          "description": "The number shown large, as written in the fact sheet's display"
+        },
+        "label": {
+          "type": "text",
+          "required": false,
+          "description": "A short line under the number, e.g. what it counts"
+        },
+        "tint": {
+          "type": "choice",
+          "required": true,
+          "allowed": [
+            "warm",
+            "cool",
+            "violet"
+          ],
+          "description": "Colour of the glow"
+        }
+      }
+    },
+    "starfield": {
+      "style": "cinematic",
+      "description": "Stars drift past over a soft glow, with nothing else drawn. A backdrop for lines of text: a hook at the start or a closing line.",
+      "min_seconds": 3,
+      "max_seconds": 8,
+      "requires_facts": [],
+      "params": {
+        "tint": {
+          "type": "choice",
+          "required": true,
+          "allowed": [
+            "warm",
+            "cool",
+            "violet"
+          ],
+          "description": "Colour of the glow"
         }
       }
     }
