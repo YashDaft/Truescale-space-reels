@@ -183,6 +183,7 @@ def board_from(storyboard: Storyboard, title: str) -> tuple[dict, list[str]]:
 
 
 def make_storyboard(state: dict, models, renderer) -> dict:
+    from agents.render import RenderError  # imported here: render imports verify, which imports this file
     script, sheet = state["script"], state["fact_sheet"]
     lines_text = "\n".join(
         f"{i}. {line['text']}" + (f"  (small line: {line['subtext']})" if line.get("subtext") else "")
@@ -206,7 +207,11 @@ def make_storyboard(state: dict, models, renderer) -> dict:
         storyboard: Storyboard = structured(models.writer, Storyboard).invoke([HumanMessage(prompt)])
         calls += 1
         board, problems = board_from(storyboard, script["title"])
-        problems += beats_match_script(storyboard, script) + renderer.validate(board, sheet)
+        try:
+            problems += beats_match_script(storyboard, script) + renderer.validate(board, sheet)
+        except RenderError as error:
+            # A setup problem, not the model's: asking again won't help
+            return {"status": "stopped", "stop_reason": "The renderer couldn't run.", "problems": [str(error)], "model_calls": calls}
         if not problems:
             return {"storyboard": board, "model_calls": calls, "problems": []}
 

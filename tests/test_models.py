@@ -3,10 +3,13 @@
 No network: the models are only built, never called.
 """
 
+import sys
+
 from anthropic import transform_schema
 from langchain_anthropic import ChatAnthropic
 
 from agents.models import make_models, structured
+from agents.render import Renderer, find_npx
 from agents.schemas import Beat, Param, SceneSpec, Storyboard
 from agents.writing import board_from
 from tests.pipeline_fakes import settings
@@ -56,3 +59,21 @@ def test_a_param_given_twice_is_a_problem():
     _, problems = board_from(board([Param(name="footnote", value="a"), Param(name="footnote", value="b")]), "Title")
     assert problems == ['Scene 1 (orbit_clock): parameter "footnote" is given twice']
 
+
+def test_npx_prefers_the_windows_cmd_file(monkeypatch):
+    found = {"npx.cmd": r"C:\nodejs\npx.cmd", "npx": r"C:\nodejs\npx"}
+    monkeypatch.setattr("agents.render.shutil.which", found.get)
+    assert find_npx() == r"C:\nodejs\npx.cmd"
+
+
+def test_npx_elsewhere_is_plain_npx(monkeypatch):
+    monkeypatch.setattr("agents.render.shutil.which", {"npx": "/usr/bin/npx"}.get)
+    assert find_npx() == "/usr/bin/npx"
+
+
+def test_renderer_output_is_read_as_utf8(tmp_path):
+    # Remotion prints characters like "━"; Windows would otherwise read them as cp1252 and fail
+    renderer = Renderer(settings(tmp_path))
+    renderer.npx = sys.executable
+    result = renderer._run(["-c", "import sys; sys.stdout.buffer.write('━━ done'.encode('utf-8'))"], timeout=60)
+    assert result.stdout == "━━ done"
