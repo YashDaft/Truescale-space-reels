@@ -103,6 +103,8 @@ Rules (code checks all of them):
 - Use only scenes of the {style} style, each within its min and max seconds.
 - Fill every required parameter. Fact parameters take fact keys; text parameters follow the
   no-digits rule (names with digits only as placeholders).
+- params is a list of {{"name": ..., "value": ...}} pairs, one per parameter. For list-type
+  parameters the value is a list of texts.
 - Every line of the script appears as one beat, word for word (text and subtext), in order.
   Don't add other beats. A beat's at/until are seconds from the start of its scene, inside it.
   Give each line enough time to read (about 2 to 4 seconds).

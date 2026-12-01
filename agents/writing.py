@@ -163,6 +163,25 @@ def beats_match_script(storyboard: Storyboard, script: dict) -> list[str]:
     return [f"The beats must be exactly the script's lines, in order. Expected {lines}, got {beats}"]
 
 
+def board_from(storyboard: Storyboard, title: str) -> tuple[dict, list[str]]:
+    """The storyboard as the renderer wants it: each scene's params as a {name: value} dict.
+
+    The model answers params as a list of name/value pairs (see schemas.Param).
+    A name given twice is reported, not silently overwritten.
+    """
+    board = storyboard.model_dump(exclude_none=True)
+    board["title"] = title
+    problems = []
+    for i, scene in enumerate(board["scenes"], start=1):
+        params = {}
+        for pair in scene["params"]:
+            if pair["name"] in params:
+                problems.append(f'Scene {i} ({scene["scene"]}): parameter "{pair["name"]}" is given twice')
+            params[pair["name"]] = pair["value"]
+        scene["params"] = params
+    return board, problems
+
+
 def make_storyboard(state: dict, models, renderer) -> dict:
     script, sheet = state["script"], state["fact_sheet"]
     lines_text = "\n".join(
@@ -186,9 +205,8 @@ def make_storyboard(state: dict, models, renderer) -> dict:
         )
         storyboard: Storyboard = structured(models.writer, Storyboard).invoke([HumanMessage(prompt)])
         calls += 1
-        board = storyboard.model_dump(exclude_none=True)
-        board["title"] = script["title"]
-        problems = beats_match_script(storyboard, script) + renderer.validate(board, sheet)
+        board, problems = board_from(storyboard, script["title"])
+        problems += beats_match_script(storyboard, script) + renderer.validate(board, sheet)
         if not problems:
             return {"storyboard": board, "model_calls": calls, "problems": []}
 
