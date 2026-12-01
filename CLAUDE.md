@@ -19,7 +19,7 @@ The owner reviews and merges every change but doesn't write the code. Explain th
 
 1. **The AI never types a number.** On-screen text uses `{placeholders}` from the fact sheet's `display`. Names with digits ("433 Eros") are labels in `display` too. Formulas contain only `+ - * /`, brackets and fact keys, no typed numbers.
 2. **Facts come from tools, copied by code.** The research step collects facts from tool results; the fact sheet step only chooses keys. A model never retypes a value.
-3. **Agents pick and fill scenes from the catalog**; they never write animation code. New scenes are added by hand, test-rendered, and approved.
+3. **The pipeline's agents only choose scenes from the catalog and fill in their settings** (storyboard JSON). They never write animation code. New scenes are written during development, test-rendered, and approved by the owner before they enter the catalog.
 4. **Every fact has a source link and a level:** measured data, official release, peer-reviewed paper, or preprint. News and social media are never fact sources.
 5. **No fear-mongering.** Never imply an object will hit Earth or is dangerous unless a fact says so (the verify step blocks risk words).
 6. **Correct pictures:** flat and line styles are drawn to scale from fact-sheet numbers; cinematic is mood, not to scale.
