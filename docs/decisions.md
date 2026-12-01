@@ -93,3 +93,47 @@ Each entry: what was decided, what else was considered, and why.
 **Considered:** Storing answers in Postgres now.
 
 **Why:** Files need no setup and are easy to read while building. The saved record already holds what a fact's history needs (where, what and when), so moving it to Postgres later is a storage change, not a design change. Refusing a new major version is safer than reading a changed format wrongly.
+
+## 14. General scenes that work for any topic
+
+**Decided:** Four scenes that draw from whatever facts they're given: `size_compare` (flat), `flyby` (line), `big_number` and `starfield` (cinematic). The first three scenes stay, each tied to one topic.
+
+**Considered:** Writing scenes for specific topics as reels come up.
+
+**Why:** The storyboard agent can only use what's in the catalog. With fixed scenes, the pipeline could only remake three reels. For now a reel uses one style, because each scene belongs to one style. Sharing scenes across styles comes later.
+
+## 15. How the verify loop escalates
+
+**Decided:** If the checker rejects lines, the writer rewrites them and is told exactly why. If the same lines fail again, they're dropped. If it still fails, or the reel has used its budget of model calls (`MAX_MODEL_CALLS`), it goes to you with the problems listed. Scene drawings are checked too: the facts a scene draws must mean what the scene expects.
+
+**Considered:** A fixed number of retries; going back to research.
+
+**Why:** A fixed retry count either gives up too early or wastes money. "Stuck" (the same failure twice) and a budget are better stopping signals. The limits should be set from the planted-errors evaluation. Going back to research is left out of v1 to keep the loop simple.
+
+## 16. Names with digits are labels in the fact sheet
+
+**Decided:** Names like "433 Eros" or "K2-18 b" go in the fact sheet's display as labels, copied from the source by code, and appear on screen as placeholders.
+
+**Why:** On-screen text can't contain typed digits (decision 1), and many space names have digits. Copying them by code keeps the rule with no exceptions.
+
+## 17. Horizons is read through a whitelist
+
+**Decided:** The Horizons reader only takes a listed set of quantities (radius, mass, density, gravity, escape speed, day and year length, tilt, temperature, orbital speed), each with a label pattern and a unit check. It applies mass multipliers like "x 10^24" and skips anything approximate.
+
+**Considered:** Reading every "label = value" pair.
+
+**Why:** Horizons sends free-form text whose labels differ between bodies. Reading everything would produce wrong facts, such as Earth's "1/298" flattening or the Sun's "~1988410" mass. Missing a fact is safe; a wrong one isn't.
+
+## 18. A small MCP adapter instead of langchain-mcp-adapters
+
+**Decided:** `agents/tools.py` connects to the MCP servers with the MCP SDK's own client and passes their tool definitions to the model.
+
+**Why:** langchain-mcp-adapters doesn't yet work with version 2 of the MCP SDK, which the servers use. The adapter is short and also means tool results are collected by code (decision 12).
+
+## 19. The graph runs synchronously; research runs its own event loop
+
+**Decided:** The LangGraph graph is synchronous with the normal Postgres checkpointer (Neon). The research step starts the MCP servers inside its own asyncio loop.
+
+**Considered:** An async graph with the async Postgres checkpointer.
+
+**Why:** On Windows, the async Postgres driver needs one kind of event loop and starting server processes needs the other, so a fully async pipeline can't do both there.

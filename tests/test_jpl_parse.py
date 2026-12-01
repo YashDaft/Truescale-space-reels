@@ -28,6 +28,7 @@ def test_eros_physical_facts():
     assert eros["name"] == "433 Eros"
     assert eros["orbit_class"] == "Amor"
     assert eros["near_earth_object"] is True
+    assert eros["name_key"] == "433_eros_name"
 
     diameter = facts_by_key(eros)["433_eros_diameter"]
     assert diameter == {
@@ -80,6 +81,8 @@ def test_close_approaches():
     assert facts["2026_vq19_20261126_dist"]["value"] == 0.0101245921477465
     assert facts["2026_vq19_20261126_v_rel"]["unit"] == "km/s"
     assert facts["2026_vq19_20261126_dist"]["source"] == CAD_URL
+    assert facts["2026_vq19_20261126_jd"]["value"] == 2461370.92715466
+    assert first["designation_key"] == "2026_vq19_name"
     # No measured diameter for this one, so there is no diameter fact
     assert "2026_vq19_20261126_diameter" not in facts
 

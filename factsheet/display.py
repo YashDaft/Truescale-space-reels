@@ -4,6 +4,7 @@ The text is made here by code. Whoever builds a fact sheet (later, an agent)
 only chooses how a number is shown, never types the number itself.
 """
 
+from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -21,6 +22,8 @@ class DisplayRule(BaseModel):
       count            4.15 -> "4"         (rounded down: only whole laps, orbits, etc. count)
       percent          0.5316 -> "53%"
       minutes_seconds  499.0 -> "8 minutes 19 seconds"  (the value is in seconds)
+      date             2461386.7 -> "12 Dec 2026"  (the value is a Julian date)
+      year             2015.0 -> "2015"     (a whole number without a thousands comma)
     scale: for numbers only, e.g. "million" turns 149598000 into "149.6 million"
     unit:  words after the number, e.g. "km" or "laps". No digits.
     """
@@ -28,7 +31,7 @@ class DisplayRule(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     fact: Key
-    format: Literal["number", "count", "percent", "minutes_seconds"] = "number"
+    format: Literal["number", "count", "percent", "minutes_seconds", "date", "year"] = "number"
     decimals: int = Field(default=0, ge=0, le=6)
     scale: Literal["thousand", "million", "billion", "trillion"] | None = None
     unit: str = ""
@@ -39,7 +42,7 @@ class DisplayRule(BaseModel):
             raise ValueError(f'the unit "{self.unit}" contains a number')
         if self.scale is not None and self.format != "number":
             raise ValueError("a scale can only be used with the number format")
-        if self.decimals != 0 and self.format in ("count", "minutes_seconds"):
+        if self.decimals != 0 and self.format in ("count", "minutes_seconds", "date", "year"):
             raise ValueError(f"the {self.format} format has no decimals")
         return self
 
@@ -50,6 +53,10 @@ def show(rule: DisplayRule, value: float) -> str:
         text = _minutes_seconds(value)
     elif rule.format == "percent":
         text = f"{value * 100:,.{rule.decimals}f}%"
+    elif rule.format == "date":
+        text = _date(value)
+    elif rule.format == "year":
+        text = str(round(value))
     elif rule.format == "count":
         text = f"{int(value):,}"
     else:
@@ -72,3 +79,12 @@ def _minutes_seconds(seconds: float) -> str:
     if minutes == 0:
         return seconds_text
     return f"{minutes:,} {'minute' if minutes == 1 else 'minutes'} {seconds_text}"
+
+
+# A Julian date counts days from 4713 BC; this one is noon on 1 Jan 2000
+J2000 = 2451545.0
+
+
+def _date(julian_date: float) -> str:
+    moment = datetime(2000, 1, 1, 12) + timedelta(days=julian_date - J2000)
+    return f"{moment.day} {moment:%b %Y}"

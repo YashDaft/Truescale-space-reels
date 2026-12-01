@@ -80,3 +80,20 @@ def test_example_script_rebuilds_the_renderers_fact_sheet_exactly(tmp_path):
     )
     assert out.read_text() == EXAMPLE.read_text()
     assert json.loads(out.read_text())["display"]["light_time"] == "8 minutes 19 seconds"
+
+
+def test_labels_for_names_with_digits():
+    builder = FactSheetBuilder()
+    builder.add_label("433_eros_name", "433 Eros")
+    builder.add_label("433_eros_name", "again")
+    builder.add_label("empty_name", "  ")
+
+    with pytest.raises(FactSheetError) as caught:
+        builder.build()
+    assert caught.value.problems == ['"433_eros_name" was added twice', "empty_name: the label is empty"]
+
+
+def test_a_label_can_be_used_on_screen():
+    builder = FactSheetBuilder()
+    builder.add_label("433_eros_name", "433 Eros")
+    assert builder.build().display == {"433_eros_name": "433 Eros"}

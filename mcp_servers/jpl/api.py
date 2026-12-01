@@ -11,6 +11,7 @@ from mcp_servers.cache import Cache
 
 SBDB_URL = "https://ssd-api.jpl.nasa.gov/sbdb.api"  # Small-Body Database
 CAD_URL = "https://ssd-api.jpl.nasa.gov/cad.api"  # Close-Approach Data
+HORIZONS_URL = "https://ssd.jpl.nasa.gov/api/horizons.api"  # planets, moons and the Sun
 
 
 class JplError(Exception):

@@ -68,6 +68,17 @@ class FactSheetBuilder:
         except ValueError as error:
             self._problems.append(f"{key}: {error}")
 
+    def add_label(self, key: str, text: str) -> None:
+        """A name to show on screen that contains digits, e.g. "433 Eros" or "K2-18 b".
+        On-screen text can't contain typed digits, so such names go in the display
+        like numbers do. Only call this with a name copied from a source by code."""
+        if not self._is_new(key, self._display):
+            return
+        if not text.strip():
+            self._problems.append(f"{key}: the label is empty")
+            return
+        self._display[key] = text.strip()
+
     def build(self) -> FactSheet:
         """The finished fact sheet. Raises FactSheetError listing every problem."""
         if self._problems:

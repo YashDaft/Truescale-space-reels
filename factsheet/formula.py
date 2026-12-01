@@ -7,6 +7,7 @@ fact comes from a source fact.
 
 import ast
 import operator
+import re
 
 OPERATORS = {
     ast.Add: operator.add,
@@ -16,31 +17,50 @@ OPERATORS = {
 }
 
 
+# A word in a formula: a fact key or a number. Fact keys can start with a digit
+# ("433_eros_diameter"), which Python can't parse as a name.
+WORD = re.compile(r"[A-Za-z0-9_]+")
+
+
 class FormulaError(ValueError):
     pass
 
 
 def evaluate(formula: str, values: dict[str, float]) -> float:
     """Calculates `formula` using the fact values in `values`."""
+    # Swap each fact name for a safe one (_f0, _f1...) before parsing; plain numbers stay
+    real_names: dict[str, str] = {}
+
+    def swap(match: re.Match) -> str:
+        word = match.group(0)
+        if word.isdigit():
+            return word
+        safe = f"_f{len(real_names)}"
+        real_names.setdefault(word, safe)
+        return real_names[word]
+
+    safe_formula = WORD.sub(swap, formula)
+    lookup = {safe: real for real, safe in real_names.items()}
     try:
-        tree = ast.parse(formula, mode="eval")
+        tree = ast.parse(safe_formula, mode="eval")
     except SyntaxError:
         raise FormulaError(f'"{formula}" is not a valid formula') from None
-    return _calculate(tree.body, values)
+    return _calculate(tree.body, values, lookup)
 
 
-def _calculate(node: ast.AST, values: dict[str, float]) -> float:
+def _calculate(node: ast.AST, values: dict[str, float], lookup: dict[str, str]) -> float:
     if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
-        left = _calculate(node.left, values)
-        right = _calculate(node.right, values)
+        left = _calculate(node.left, values, lookup)
+        right = _calculate(node.right, values, lookup)
         if isinstance(node.op, ast.Div) and right == 0:
             raise FormulaError("the formula divides by zero")
         return OPERATORS[type(node.op)](left, right)
 
     if isinstance(node, ast.Name):
-        if node.id not in values:
-            raise FormulaError(f'"{node.id}" is not a fact defined before this one')
-        return values[node.id]
+        name = lookup.get(node.id, node.id)
+        if name not in values:
+            raise FormulaError(f'"{name}" is not a fact defined before this one')
+        return values[name]
 
     if isinstance(node, ast.Constant):
         raise FormulaError(f"the number {node.value!r} is typed into the formula. Use a fact instead")

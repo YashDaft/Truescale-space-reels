@@ -33,7 +33,7 @@ export const CinematicText: React.FC<{beat: Beat}> = ({beat}) => {
 		>
 			<div style={{fontFamily: 'Cormorant Garamond', fontWeight: 500, fontSize: 84, lineHeight: 1.15}}>
 				{facts.parts(beat.text).map((part, i) => (
-					<span key={i} style={{color: part.isFact ? ACCENT : undefined, whiteSpace: part.isFact ? 'nowrap' : 'normal'}}>
+					<span key={i} style={{color: part.isFact ? ACCENT : undefined, whiteSpace: part.isFact && part.text.length <= 16 ? 'nowrap' : 'normal'}}>
 						{part.text}
 					</span>
 				))}

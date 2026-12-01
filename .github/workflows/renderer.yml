@@ -44,6 +44,18 @@ jobs:
           npx remotion still src/index.ts ExampleFlat out/flat.png --frame=200 --gl=swangle
           npx remotion still src/index.ts ExampleLine out/line.png --frame=200 --gl=swangle
 
+      # The general scenes, from test storyboards in tests/scenes/
+      - name: Render one frame of each general scene
+        run: |
+          npx remotion still src/index.ts Reel out/size_compare.png --props=tests/scenes/size_compare.json --frame=280 --gl=swangle
+          npx remotion still src/index.ts Reel out/flyby.png --props=tests/scenes/flyby.json --frame=250 --gl=swangle
+          npx remotion still src/index.ts Reel out/cinematic_numbers.png --props=tests/scenes/cinematic_numbers.json --frame=220 --gl=swangle
+
+      - name: Check the validator script the pipeline uses
+        run: |
+          npm run validate -- tests/scenes/flyby.json
+          ! npm run validate -- tests/bad_storyboard.json
+
       - name: Check the validator refuses a bad storyboard
         run: tests/check_validator.sh --gl=swangle
 

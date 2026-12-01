@@ -45,6 +45,8 @@ Before drawing anything, `src/validate.ts` checks the storyboard against `scene_
 - Every parameter must be known, of the right type, and point at facts that exist.
 - Music must belong to the style, and sound effects must be in the catalog.
 
+Text from the fact sheet (numbers, names) stays on one line when short and may wrap when long.
+
 `tests/check_validator.sh` proves this on every pull request by trying to render a storyboard with planted mistakes.
 
 ## How it's organised
@@ -58,12 +60,15 @@ src/
   validate.ts         the rules above
   facts.tsx           gives scenes the fact sheet; fills {placeholders}
   types.ts            the shapes of the JSON files
-  scenes/             what is drawn: light_journey, volume_fill, orbit_clock
+  scenes/             what is drawn: light_journey, volume_fill, orbit_clock (one topic each),
+                      size_compare, flyby, big_number, starfield (any topic)
   styles/             how text looks and moves, plus overlays: cinematic, flat, line
   Planets.tsx         3D Earth and Sun
   loadFonts.ts        fonts, loaded before the first frame
 examples/             example fact sheet (built by make_example_fact_sheet.py) and one storyboard per style
 scripts/make_assets.py  makes the sound effects and the Sun texture with code
+scripts/validate.ts   runs the rules without rendering (npm run validate -- input.json); the pipeline uses it
+tests/scenes/         test storyboards for the general scenes, rendered in CI
 ```
 
 A **scene** decides what is drawn. A **style** decides how text looks and moves. This split is so new styles can be added without rewriting scenes.

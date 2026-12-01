@@ -15,6 +15,7 @@ LEVEL = "measured data"
 
 CLOSE_APPROACH_FIELDS = {
     # field: (unit, title)
+    "jd": ("Julian date", "time of closest approach, as a Julian date (TDB); the date display format turns it into a calendar date"),
     "dist": ("au", "nominal distance from Earth at closest approach"),
     "dist_min": ("au", "smallest possible distance at closest approach (3-sigma)"),
     "dist_max": ("au", "largest possible distance at closest approach (3-sigma)"),
@@ -69,6 +70,7 @@ def small_body(record: dict) -> dict:
 
     return {
         "name": name,
+        "name_key": f"{prefix}_name",
         "full_name": body["fullname"],
         "designation": body["des"],
         "orbit_class": body["orbit_class"]["name"],
@@ -111,6 +113,7 @@ def close_approaches(record: dict) -> dict:
         approaches.append(
             {
                 "designation": item["des"],
+                "designation_key": f"{make_key(item['des'])}_name",
                 "name": (item.get("fullname") or item["des"]).strip(),
                 "time_tdb": item["cd"],
                 "time_uncertainty": item.get("t_sigma_f"),
