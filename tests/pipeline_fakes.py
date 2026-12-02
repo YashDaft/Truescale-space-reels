@@ -11,7 +11,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 from agents.config import Settings
-from agents.schemas import Beat, DisplayChoice, FactPlan, FrameReport, FrameReports, Line, SceneSpec, Script, Sound, Storyboard, Verdict, Verdicts, WorkedOut
+from agents.schemas import Beat, DisplayChoice, FactPlan, FrameReport, FrameReports, Line, Param, SceneSpec, Script, Sound, Storyboard, Verdict, Verdicts, WorkedOut
 from agents.tools import ToolError
 from mcp_servers.jpl import horizons, parse
 from mcp_servers.reference.server import unit_constants
@@ -62,7 +62,7 @@ class FakeModel:
     def bind_tools(self, tools):
         return RunnableLambda(lambda messages: self.tool_replies.pop(0))
 
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, method=None):
         def answer(messages):
             if self.fail:
                 raise RuntimeError("model unavailable")
@@ -154,7 +154,11 @@ def storyboard_for(lines) -> Storyboard:
             SceneSpec(
                 scene="flyby",
                 seconds=12,
-                params={"distance_ld_fact": "vq_ld", "object_label": "{2010_vq_name}", "footnote": "Earth and asteroid not to scale. Source: NASA/JPL"},
+                params=[
+                    Param(name="distance_ld_fact", value="vq_ld"),
+                    Param(name="object_label", value="{2010_vq_name}"),
+                    Param(name="footnote", value="Earth and asteroid not to scale. Source: NASA/JPL"),
+                ],
                 beats=beats,
                 sounds=[Sound(at=7.0, file="ping.wav", volume=0.6)],
             )

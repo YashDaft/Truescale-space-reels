@@ -137,3 +137,11 @@ Each entry: what was decided, what else was considered, and why.
 **Considered:** An async graph with the async Postgres checkpointer.
 
 **Why:** On Windows, the async Postgres driver needs one kind of event loop and starting server processes needs the other, so a fully async pipeline can't do both there.
+
+## 20. Claude answers through its structured outputs
+
+**Decided:** Claude models answer with Claude's built-in structured outputs (`method="json_schema"`), and no model sets a temperature. A scene's `params` is a list of `{name, value}` pairs (`value` is a list for list-type parameters), turned back into a dict by code before validation. A name given twice is reported as a problem.
+
+**Considered:** Forced tool calls (the library's default); keeping `params` as a dict; one schema per scene.
+
+**Why:** Current Claude models always think, can't be forced to call a tool, and reject a non-default temperature. Structured outputs guarantee the answer's shape with thinking on. But they can't describe a dict with free-form keys, so `params` would always come back empty. A list of pairs keeps one simple schema; one schema per scene would be stricter but much more code.

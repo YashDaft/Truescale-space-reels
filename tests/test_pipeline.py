@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from agents.graph import build_graph
 from agents.models import Models
-from agents.render import beat_frames
+from agents.render import RenderError, beat_frames
 from agents.schemas import Line, Script, Verdict, Verdicts
 from agents.verify import fill
 from tests.pipeline_fakes import (
@@ -130,6 +130,22 @@ def test_renderer_rule_problems_go_back_to_the_storyboard(tmp_path):
 
     assert "20 s is outside 9-14 s" in models.writer.prompts["Storyboard"][1]
     assert len(renderer.validated) == 2
+
+
+class BrokenRenderer(FakeRenderer):
+    def validate(self, storyboard, fact_sheet):
+        raise RenderError("Couldn't start the renderer with npx: not a valid Win32 application")
+
+
+def test_a_renderer_that_cant_start_stops_with_a_message(tmp_path):
+    models = happy_models()
+    graph, config = make(models, tmp_path, BrokenRenderer())
+
+    paused = start(graph, config)
+
+    review = paused["__interrupt__"][0].value
+    assert review["stop_reason"] == "The renderer couldn't run."
+    assert len(models.writer.prompts["Storyboard"]) == 1  # not retried: asking the model again won't help
 
 
 def test_an_unsupported_line_is_rewritten(tmp_path):

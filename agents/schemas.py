@@ -61,10 +61,17 @@ class Sound(BaseModel):
     volume: float | None = None
 
 
+class Param(BaseModel):
+    # A list of name/value pairs instead of a dict: Claude's structured outputs can't
+    # describe a dict with free-form keys, so it would always come back empty (decision 20)
+    name: str
+    value: str | list[str] = Field(description="A text, or a list of texts for list-type parameters")
+
+
 class SceneSpec(BaseModel):
     scene: str
     seconds: float
-    params: dict[str, str | list[str]] = Field(default_factory=dict)
+    params: list[Param] = Field(default_factory=list)
     beats: list[Beat] = Field(default_factory=list)
     sounds: list[Sound] = Field(default_factory=list)
 

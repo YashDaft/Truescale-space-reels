@@ -8,9 +8,12 @@
 import argparse
 import sys
 import uuid
+from contextlib import contextmanager
 
 from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.types import Command
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from agents.config import load_settings
 from agents.graph import build_graph
@@ -19,10 +22,20 @@ from agents.render import Renderer, slug
 from agents.tools import McpToolBox
 
 
+@contextmanager
 def connect(settings):
+    """The checkpointer that saves each reel's progress in Neon.
+
+    A small pool rather than one connection: rendering takes minutes, and an idle
+    connection can be closed by the server meanwhile. The pool checks a connection
+    before handing it out and replaces it if it's dead.
+    """
     if not settings.database_url:
         sys.exit("DATABASE_URL is not set. Add your Neon connection string to the .env file (see README).")
-    return PostgresSaver.from_conn_string(settings.database_url)
+    # The same connection settings PostgresSaver.from_conn_string uses
+    options = {"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row}
+    with ConnectionPool(settings.database_url, kwargs=options, min_size=1, max_size=2, check=ConnectionPool.check_connection, open=True) as pool:
+        yield PostgresSaver(pool)
 
 
 def show_review(payload: dict) -> None:

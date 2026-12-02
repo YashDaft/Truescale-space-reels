@@ -22,6 +22,12 @@ class RenderError(Exception):
     pass
 
 
+def find_npx() -> str:
+    """The npx program to run. On Windows it's npx.cmd: the file named just "npx" next to it
+    is a Unix shell script, which Windows can't start, and shutil.which("npx") can return it."""
+    return shutil.which("npx.cmd") or shutil.which("npx") or "npx"
+
+
 class Renderer:
     """Runs the Remotion renderer (Node) as a separate program."""
 
@@ -32,8 +38,7 @@ class Renderer:
             self.extra.append(f"--gl={settings.render_gl}")
         if settings.browser_executable:
             self.extra.append(f"--browser-executable={settings.browser_executable}")
-        # On Windows npx is npx.cmd; shutil.which finds the right one
-        self.npx = shutil.which("npx") or "npx"
+        self.npx = find_npx()
 
     def _props(self, storyboard: dict, fact_sheet: dict, folder: Path) -> Path:
         path = folder / "props.json"
@@ -41,7 +46,11 @@ class Renderer:
         return path
 
     def _run(self, args: list[str], timeout: int) -> subprocess.CompletedProcess:
-        return subprocess.run([self.npx, *args], cwd=self.dir, capture_output=True, text=True, timeout=timeout)
+        try:
+            # Node writes UTF-8; without this, Windows would read it as cp1252 and fail on characters like "━"
+            return subprocess.run([self.npx, *args], cwd=self.dir, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
+        except OSError as error:
+            raise RenderError(f"Couldn't start the renderer with {self.npx}: {error}") from error
 
     def validate(self, storyboard: dict, fact_sheet: dict) -> list[str]:
         """The renderer's own rules (src/validate.ts). Returns the problems, if any."""
