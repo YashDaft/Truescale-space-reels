@@ -132,6 +132,37 @@ def test_renderer_rule_problems_go_back_to_the_storyboard(tmp_path):
     assert len(renderer.validated) == 2
 
 
+def repeating_storyboard():
+    """The usual storyboard, with its last line moved to a second, identical scene."""
+    board = storyboard_for(LINES)
+    first = board.scenes[0]
+    second = first.model_copy(update={"beats": first.beats[-1:]})
+    first.beats = first.beats[:-1]
+    board.scenes.append(second)
+    return board
+
+
+def test_a_repeated_animation_goes_back_to_the_storyboard(tmp_path):
+    models = happy_models(extra_writer={"Storyboard": [repeating_storyboard()]})
+    graph, config = make(models, tmp_path)
+
+    start(graph, config)
+
+    assert "repeats the animation of scene 1" in models.writer.prompts["Storyboard"][1]
+    assert len(graph.get_state(config).values["storyboard"]["scenes"]) == 1
+
+
+def test_a_repeated_animation_never_stops_the_reel(tmp_path):
+    models = happy_models(extra_writer={"Storyboard": [repeating_storyboard() for _ in range(3)]}, checker_answers=[all_supported(LINES, drawings=2)])
+    graph, config = make(models, tmp_path)
+
+    paused = start(graph, config)
+
+    assert len(models.writer.prompts["Storyboard"]) == 3
+    assert not paused["__interrupt__"][0].value.get("stop_reason")
+    assert len(graph.get_state(config).values["storyboard"]["scenes"]) == 2
+
+
 class BrokenRenderer(FakeRenderer):
     def validate(self, storyboard, fact_sheet):
         raise RenderError("Couldn't start the renderer with npx: not a valid Win32 application")
