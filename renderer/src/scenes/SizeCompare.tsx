@@ -124,7 +124,8 @@ export const SizeCompare: React.FC<SceneProps> = ({params}) => {
 
 	const smallPop = spring({frame: frame - 4, fps, config: {damping: 9, stiffness: 150}});
 	const largeShown = interpolate(frame, [36, 60], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-	const labelsShown = interpolate(frame, [durationInFrames - 70, durationInFrames - 55], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+	// Names fade in as the zoom settles, fully visible when it ends
+	const labelsShown = interpolate(frame, [durationInFrames - 90, durationInFrames - 75], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
 	const s = screen(smallCenter);
 	const l = screen(largeCenter);
