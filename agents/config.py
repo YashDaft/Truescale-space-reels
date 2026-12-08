@@ -19,7 +19,7 @@ class Settings:
     max_model_calls: int  # budget per reel: the pipeline stops and asks you when it's used up
     output_dir: Path
     renderer_dir: Path
-    render_gl: str | None  # e.g. "swangle" on a machine without a GPU
+    render_gl: str | None  # "angle" draws on the graphics card, "swangle" is for a machine without one
     browser_executable: str | None
 
 
