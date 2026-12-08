@@ -1,4 +1,4 @@
-"""Reading JPL Horizons answers. The fixtures are real answers saved on 30 Nov 2026."""
+"""Reading JPL Horizons answers. The fixtures are real answers saved on 30 Nov and 8 Dec 2026."""
 
 import json
 from pathlib import Path
@@ -74,6 +74,33 @@ def test_sun_skips_approximate_values():
     assert sun["rotation_period_hours"] == pytest.approx(25.38 * 24)  # given in days
     assert sun["effective_temperature_k"] == 5772
     assert "mass_kg" not in sun  # written "~1988410"
+
+
+def test_mercury_and_venus_label_their_year_differently():
+    mercury, venus = values("mercury"), values("venus")
+    assert mercury["orbit_period_days"] == 87.969257  # "Sidereal orb. per. = 87.969257  d    Escape vel. km/s = 4.435"
+    assert mercury["orbit_period_years"] == 0.2408467
+    assert mercury["escape_speed_km_s"] == 4.435
+    assert mercury["density_g_cm3"] == 5.427
+    assert venus["orbit_period_days"] == 224.70079922  # "Sidereal orb. per., d"
+    assert venus["orbital_speed_km_s"] == 35.021
+
+
+def test_distances_in_thousands_of_km():
+    assert values("titan")["semi_major_axis_km"] == 1221870  # "1221.87 (10^3)"
+    assert values("phobos")["semi_major_axis_km"] == 9377.2  # "9.3772(10^3)"
+
+
+def test_moons():
+    assert values("titan")["mean_radius_km"] == 2575.5
+    assert values("titan")["orbit_period_days"] == 15.945421
+    assert values("io")["mean_radius_km"] == 1821.49
+    assert "mean_radius_km" not in values("phobos")  # "13.1 x11.1 x9.3": not round
+
+
+def test_a_number_inside_a_label_is_not_the_value():
+    assert "density_g_cm3" not in values("pluto")  # "Density (R = 1195 km) = 1.86 g/cm^3"
+    assert values("pluto")["mean_radius_km"] == 1188.3
 
 
 def test_uncertainty_and_unit_are_kept():
