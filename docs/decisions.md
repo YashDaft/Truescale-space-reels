@@ -145,3 +145,11 @@ Each entry: what was decided, what else was considered, and why.
 **Considered:** Forced tool calls (the library's default); keeping `params` as a dict; one schema per scene.
 
 **Why:** Current Claude models always think, can't be forced to call a tool, and reject a non-default temperature. Structured outputs guarantee the answer's shape with thinking on. But they can't describe a dict with free-form keys, so `params` would always come back empty. A list of pairs keeps one simple schema; one schema per scene would be stricter but much more code.
+
+## 21. The same animation doesn't play twice
+
+**Decided:** Code checks the storyboard for a scene used twice with the same parameters and sends it back to the model. If the last try still repeats, it's accepted. `starfield` may repeat.
+
+**Considered:** Only asking in the prompt; stopping the reel; a check in the renderer.
+
+**Why:** The first real reel played one size comparison twice, the second time behind lines about something else. A prompt alone can't guarantee it, but a repeat is dull rather than wrong, so it shouldn't stop a reel. That's also why it isn't one of the renderer's rules. `starfield` is only a background.

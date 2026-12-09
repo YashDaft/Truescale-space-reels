@@ -11,7 +11,7 @@ from langchain_anthropic import ChatAnthropic
 from agents.models import make_models, structured
 from agents.render import Renderer, find_npx
 from agents.schemas import Beat, Param, SceneSpec, Storyboard
-from agents.writing import board_from
+from agents.writing import board_from, repeated_scenes
 from tests.pipeline_fakes import settings
 
 
@@ -77,3 +77,18 @@ def test_renderer_output_is_read_as_utf8(tmp_path):
     renderer.npx = sys.executable
     result = renderer._run(["-c", "import sys; sys.stdout.buffer.write('━━ done'.encode('utf-8'))"], timeout=60)
     assert result.stdout == "━━ done"
+
+
+def test_the_same_animation_twice_is_reported():
+    moon, mars = {"large_fact": "moon_diameter"}, {"large_fact": "mars_diameter"}
+    scenes = [{"scene": "size_compare", "params": moon}, {"scene": "size_compare", "params": mars}]
+    assert repeated_scenes({"scenes": scenes}) == []
+
+    problems = repeated_scenes({"scenes": [*scenes, {"scene": "size_compare", "params": moon}]})
+    assert len(problems) == 1
+    assert "Scene 3 (size_compare) repeats the animation of scene 1" in problems[0]
+
+
+def test_a_plain_backdrop_may_repeat():
+    backdrop = {"scene": "starfield", "params": {"tint": "warm"}}
+    assert repeated_scenes({"scenes": [backdrop, backdrop]}) == []

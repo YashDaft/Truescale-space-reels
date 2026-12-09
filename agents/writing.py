@@ -16,6 +16,7 @@ from agents.schemas import FactPlan, Script, Storyboard
 from factsheet import FactSheetBuilder, FactSheetError
 
 TRIES = 3
+BACKDROPS = {"starfield"}  # scenes that draw nothing but a background, so they may repeat
 PLACEHOLDER = re.compile(r"\{([a-z0-9_]+)\}")
 CATALOG = json.loads((ROOT / "renderer" / "scene_catalog.json").read_text())
 
@@ -182,6 +183,20 @@ def board_from(storyboard: Storyboard, title: str) -> tuple[dict, list[str]]:
     return board, problems
 
 
+def repeated_scenes(board: dict) -> list[str]:
+    """Scenes that would play exactly the same animation as an earlier one."""
+    problems, seen = [], []
+    for i, scene in enumerate(board["scenes"], start=1):
+        picture = (scene["scene"], scene["params"])
+        if picture in seen and scene["scene"] not in BACKDROPS:
+            problems.append(
+                f"Scene {i} ({scene['scene']}) repeats the animation of scene {seen.index(picture) + 1}. "
+                "Show something different, or put its lines in one longer scene."
+            )
+        seen.append(picture)
+    return problems
+
+
 def make_storyboard(state: dict, models, renderer) -> dict:
     from agents.render import RenderError  # imported here: render imports verify, which imports this file
     script, sheet = state["script"], state["fact_sheet"]
@@ -194,7 +209,7 @@ def make_storyboard(state: dict, models, renderer) -> dict:
     calls = state.get("model_calls", 0)
     problems: list[str] = []
 
-    for _ in range(TRIES):
+    for attempt in range(1, TRIES + 1):
         prompt = STORYBOARD.format(
             style=script["style"],
             lines=lines_text,
@@ -212,7 +227,10 @@ def make_storyboard(state: dict, models, renderer) -> dict:
         except RenderError as error:
             # A setup problem, not the model's: asking again won't help
             return {"status": "stopped", "stop_reason": "The renderer couldn't run.", "problems": [str(error)], "model_calls": calls}
-        if not problems:
+        repeats = repeated_scenes(board)
+        # A repeat looks dull but isn't wrong, so on the last try it's accepted instead of stopping the reel
+        if not problems and (not repeats or attempt == TRIES):
             return {"storyboard": board, "model_calls": calls, "problems": []}
+        problems += repeats
 
     return {"status": "stopped", "stop_reason": "The storyboard kept breaking the renderer's rules.", "problems": problems, "model_calls": calls}

@@ -108,6 +108,8 @@ Rules (code checks all of them):
 - Every line of the script appears as one beat, word for word (text and subtext), in order.
   Don't add other beats. A beat's at/until are seconds from the start of its scene, inside it.
   Give each line enough time to read (about 2 to 4 seconds).
+- Don't use the same scene with the same params twice: it plays the same animation again. Put
+  those lines in one longer scene instead. (starfield may repeat: it's only a background.)
 - music: one of the style's music files; music_volume between 0.2 and 0.6.
 - sounds: a few sound effects from the catalog's list, timed to moments in the scenes.
 Reel length: about 12 to 35 seconds.
