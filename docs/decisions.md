@@ -153,3 +153,11 @@ Each entry: what was decided, what else was considered, and why.
 **Considered:** Only asking in the prompt; stopping the reel; a check in the renderer.
 
 **Why:** The first real reel played one size comparison twice, the second time behind lines about something else. A prompt alone can't guarantee it, but a repeat is dull rather than wrong, so it shouldn't stop a reel. That's also why it isn't one of the renderer's rules. `starfield` is only a background.
+
+## 22. Draw on the graphics card, encode on the CPU
+
+**Decided:** On a PC with a graphics card, set `RENDER_GL=angle`. Videos are still encoded on the CPU, and Remotion picks how many frames to render at once. The setting stays off by default, since CI and many machines have no graphics card.
+
+**Considered:** Encoding on the card too (NVENC); limiting how many frames render at once.
+
+**Why:** Measured on a 16-thread PC with an RTX 2080 Super, two runs each. The 3D scene `light_journey` (10 s) took 18 s instead of 40 s, and a frame compared side by side looked the same. A flat reel (22 s) gained only a few seconds. NVENC at 8 Mbps was no faster than drawing on the card alone and made files almost four times bigger. Flat reels peaked at about 60% CPU without a limit, so one isn't needed.
