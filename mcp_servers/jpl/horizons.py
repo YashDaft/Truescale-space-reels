@@ -41,19 +41,19 @@ BODIES = {
 # key, unit, title, label pattern, unit pattern (searched in the label with the text
 # after the number, and in that text alone)
 QUANTITIES = [
-    ("mean_radius_km", "km", "mean radius", r"^vol\.? mean radius", r"\bkm\b"),
+    ("mean_radius_km", "km", "mean radius", r"^(vol\.? )?mean radius", r"\bkm\b"),
     ("equatorial_radius_km", "km", "radius at the equator", r"^equ(at)?(\.|orial)?\s*radius", r"\bkm\b"),
     ("mass_kg", "kg", "mass", r"^mass[\s,]*(x\s*)?10\^\d+", r"\bkg\b"),
-    ("density_g_cm3", "g/cm^3", "mean density", r"^(mean )?density", r"g/cm\^3"),
+    ("density_g_cm3", "g/cm^3", "mean density", r"^(mean )?density", r"g(/cm\^3| cm\^-3)"),
     ("geometric_albedo", None, "geometric albedo (how much light it reflects, 0 to 1)", r"^geometric albedo", r""),
     ("surface_gravity_m_s2", "m/s^2", "gravity at the surface (at the equator where given)", r"^(equ\. grav|g_e,|surface accel|surface gravity)", r"m/s\^2"),
-    ("escape_speed_km_s", "km/s", "escape speed", r"^escape (speed|velocity)", r"km/s"),
-    ("orbit_period_days", "d", "time for one orbit (its year), in days", r"^(sidereal orb(it)? per|mean sidereal orb per|orbit period)", r"^d\b"),
-    ("orbit_period_years", "y", "time for one orbit (its year), in Earth years", r"^(sidereal orb(it)? per|mean sidereal orb per)", r"^y\b"),
+    ("escape_speed_km_s", "km/s", "escape speed", r"^escape (speed|vel)", r"km/s"),
+    ("orbit_period_days", "d", "time for one orbit (its year), in days", r"^((mean )?sidereal orb(it)?\.? per|orbit(al)? period)", r"(^|, )d(ays)?\b"),
+    ("orbit_period_years", "y", "time for one orbit (its year), in Earth years", r"^(mean )?sidereal orb(it)?\.? per", r"(^|, )yr?\b"),
     ("mean_temperature_k", "K", "mean surface temperature", r"^(mean temperature|mean surface temp)", r"\bK\b"),
     ("effective_temperature_k", "K", "effective surface temperature", r"^effective temp", r"\bK\b"),
     ("obliquity_deg", "deg", "axial tilt", r"^obliquity to orbit", r"\bdeg\b"),
-    ("orbital_speed_km_s", "km/s", "mean orbital speed", r"^(mean orbit speed|orbital speed)", r"km/s"),
+    ("orbital_speed_km_s", "km/s", "mean orbital speed", r"^(mean orbit (speed|vel)|orbit(al)? speed)", r"km/s"),
     ("semi_major_axis_km", "km", "mean distance from the body it orbits (semi-major axis)", r"^semi-major axis", r"\bkm\b"),
 ]
 
@@ -88,6 +88,13 @@ def body_facts(record: dict, body: str) -> dict:
                 # Written as text first, so 6.4171 x 10^23 becomes exactly 6.4171e23
                 number = float(f"{number!r}e{power.group(1)}")
                 uncertainty = float(f"{uncertainty!r}e{power.group(1)}") if uncertainty is not None else None
+            # "Semi-major axis, a (km) = 1221.87 (10^3)" is in thousands of km
+            thousands = re.match(r"^\(10\^3\)", rest)
+            if thousands:
+                number = float(f"{number!r}e3")
+                uncertainty = float(f"{uncertainty!r}e3") if uncertainty is not None else None
+            elif "10^" in rest:
+                continue  # a multiplier this doesn't know: skipped rather than read wrong
             facts[key] = make_fact(record, body, key, number, unit, title, uncertainty)
 
         if "rotation_period_hours" not in facts and re.search(ROTATION_LABEL, label, re.IGNORECASE):
@@ -108,8 +115,13 @@ def body_facts(record: dict, body: str) -> dict:
 def pairs(text: str):
     """Every "label = value" pair in the text, two per line at most."""
     for line in text.splitlines():
-        for match in PAIR.finditer(line.strip()):
-            yield match.group(1).strip(), match.group(2).strip()
+        # "87.969257  d    Escape vel." -> keep the unit with its number, not with the next label
+        line = re.sub(r"(\d)\s+(d|y)\s{2,}", r"\1 \2   ", line.strip())
+        for match in PAIR.finditer(line):
+            label, value = match.group(1).strip(), match.group(2).strip()
+            # Pluto's "Density (R = 1195 km) = 1.86" would be read as a density of 1195
+            if label.count("(") == label.count(")"):
+                yield label, value
 
 
 def read_number(value: str):
